@@ -21,8 +21,8 @@ Commands:
   doctor [--json]
       Check Node, FFmpeg, FFprobe, Chrome/Edge, GSAP & Playwright.
 
-  init <dir> [--preset launch-reel|feature-story|app-demo] [--brand Name] [--format 16x9|1x1|9x16|4x5] [--accent #3B82F6]
-      Scaffold a ready-to-render video project from a preset template.
+  init <dir> [--preset custom|launch-reel|feature-story|app-demo] [--brand Name] [--format 16x9|1x1|9x16|4x5] [--accent #3B82F6]
+      Scaffold a ready-to-render video project (default: custom blank-canvas for original product-native direction).
 
   preview <dir-or-html>
       Serve the project locally with an interactive timeline scrubber (Space = play/pause, Left/Right = ±1 frame).
@@ -64,7 +64,7 @@ try {
   } else if (cmd === 'init') {
     const { opts, pos } = parseCliArgs(rest);
     const res = initProject(pos[0] || './my-reel', {
-      preset: opts.preset || 'launch-reel',
+      preset: opts.preset || 'custom',
       brand: opts.brand || null,
       format: opts.format || null,
       accent: opts.accent || null

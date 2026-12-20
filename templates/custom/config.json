@@ -1,0 +1,10 @@
+{
+  "brand": "Product",
+  "format": "16x9",
+  "fps": 60,
+  "accent": "#3b82f6",
+  "surfaceDark": "#0b0d11",
+  "surfaceLight": "#f6f7f9",
+  "durationHintSec": 16,
+  "tone": "custom"
+}

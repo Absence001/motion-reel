@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>motion-reel — Custom Product-Native Scene</title>
+  <link rel="stylesheet" href="/kit/motion.css" />
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/CustomEase.min.js"></script>
+  <script src="/kit/motion.js"></script>
+  <style>
+    /* Clean blank-canvas starter for original product-native direction.
+       Replace demo elements below with your bespoke storyboard & effects. */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .custom-card {
+      width: 440px;
+      padding: 36px 40px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      color: #f4f4f6;
+      text-align: center;
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.42);
+    }
+
+    .custom-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 246, 0.56);
+      margin-bottom: 14px;
+    }
+
+    .custom-title {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+    }
+  </style>
+</head>
+<body data-format="16x9" data-fps="60">
+  <div id="stage">
+    <div class="layer" id="world">
+      <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+      <div class="cam" id="cam">
+        <div class="custom-card center" id="hero-card">
+          <div class="custom-eyebrow">Custom Direction</div>
+          <div class="custom-title" id="brand-title">Product</div>
+        </div>
+      </div>
+    </div>
+    <div class="layer" id="over" style="z-index: 40; pointer-events: none"></div>
+  </div>
+
+  <script>
+    (async () => {
+      const cfg = await M.loadConfig('./config.json', {
+        brand: 'Product',
+        format: '16x9',
+        accent: '#3b82f6',
+        surfaceDark: '#0b0d11'
+      });
+
+      document.body.dataset.format = cfg.format || '16x9';
+      document.documentElement.style.setProperty('--accent', cfg.accent);
+      M.$('#brand-title').textContent = cfg.brand;
+
+      await M.preload([]);
+
+      const { tl, E, $ } = M;
+      M.bg('#world', cfg.surfaceDark || '#0b0d11', 0, { dur: 0 });
+
+      // Deterministic Canvas-2D hook (always driven by M.tl, never requestAnimationFrame)
+      const canvas = $('#fx-canvas');
+      const stageEl = $('#stage');
+      canvas.width = stageEl.offsetWidth;
+      canvas.height = stageEl.offsetHeight;
+      const ctx = canvas.getContext('2d');
+
+      function drawAmbient(p) {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const pulse = Math.sin(p * Math.PI);
+        const r = Math.min(W, H) * (0.24 + pulse * 0.22);
+        const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, r * 0.08, W * 0.5, H * 0.5, r);
+        grad.addColorStop(0, `rgba(96, 165, 250, ${(0.34 + pulse * 0.28).toFixed(3)})`);
+        grad.addColorStop(0.6, `rgba(59, 130, 246, ${(0.12 + pulse * 0.14).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const fx = { p: 0 };
+      drawAmbient(0);
+      tl.to(fx, { p: 1, duration: 4.0, ease: 'none', onUpdate: () => drawAmbient(fx.p) }, 0);
+
+      // Minimal verified placeholder beats — replace with your original product storyboard
+      gsap.set('#hero-card', { autoAlpha: 0 });
+      M.blurIn('#hero-card', 0.25, { dur: 0.7, blur: 16, scale: 0.94, y: 20 });
+      M.float('#hero-card', 0.95, 3.3, { amp: 7, rot: 0.6, period: 3.0 });
+      M.blurOut('#hero-card', 3.45, { dur: 0.45, blur: 14, scale: 1.04 });
+      M.sfx('shimmer', 0.3, 0.5);
+
+      M.done(0.1);
+    })();
+  </script>
+</body>
+</html>

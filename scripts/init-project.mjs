@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SKILL_ROOT, parseCliArgs } from './lib/runtime.mjs';
 
-const VALID_PRESETS = ['launch-reel', 'feature-story', 'app-demo'];
+const VALID_PRESETS = ['custom', 'launch-reel', 'feature-story', 'app-demo'];
 
-export function initProject(targetDir, { preset = 'launch-reel', brand = null, format = null, accent = null } = {}) {
+export function initProject(targetDir, { preset = 'custom', brand = null, format = null, accent = null } = {}) {
   if (!VALID_PRESETS.includes(preset)) {
     throw new Error(`Unknown preset "${preset}". Choose one of: ${VALID_PRESETS.join(', ')}`);
   }
@@ -55,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || proc
   const { opts, pos } = parseCliArgs(process.argv.slice(2));
   const dir = pos[0] || './my-reel';
   const res = initProject(dir, {
-    preset: opts.preset || 'launch-reel',
+    preset: opts.preset || 'custom',
     brand: opts.brand || null,
     format: opts.format || null,
     accent: opts.accent || null
