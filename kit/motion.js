@@ -1232,6 +1232,53 @@
     return at + dur;
   }
 
+  /* ═══ CINEMATOGRAPHY HELPERS (v1.2: 3D Macro, Optical Rack-Focus, World Shift) ═══ */
+
+  /* Tilted 3D macro dive or sweep on a .cam3d wrapper (works on any UI or 3D object) */
+  function macroTilt(camEl, at, { dur = 0.9, ease = E.arrive, x = 0, y = 0, z = 140, rx = 8, ry = -16, rz = -4, scale = 1.38, blur = null } = {}) {
+    cam3d(camEl, { at, dur, ease, x, y, z, rx, ry, rz, scale, blur });
+    return at + dur;
+  }
+
+  /* Optical depth-of-field rack-focus shift between foreground and background planes */
+  function rackFocus(outEl, inEl, at, { dur = 0.72, blur = 18, scaleOut = 1.1, scaleIn = 0.94, outAlpha = 0.18, sound = 'swoosh' } = {}) {
+    if (outEl) {
+      tl.fromTo(
+        T(outEl),
+        { filter: 'blur(0px)', scale: 1, autoAlpha: 1 },
+        { filter: `blur(${blur}px)`, scale: scaleOut, autoAlpha: outAlpha, duration: dur, ease: E.move, immediateRender: false },
+        at
+      );
+    }
+    if (inEl) {
+      tl.fromTo(
+        T(inEl),
+        { filter: `blur(${blur}px)`, scale: scaleIn, autoAlpha: 0.2 },
+        { filter: 'blur(0px)', scale: 1, autoAlpha: 1, duration: dur, ease: E.arrive, immediateRender: false },
+        at
+      );
+    }
+    if (sound) sfx(sound, at, 0.35);
+    return at + dur;
+  }
+
+  /* Motivated world polarity switch (dark ↔ light / accent) always under motion — never fade-to-black */
+  function worldShift(nextLayerEl, at, { mode = 'iris', dur = 0.46, from = '112% 50%', prevLayerEl = null, color = 'var(--accent)', sound = 'whoosh' } = {}) {
+    nextLayerEl = $(nextLayerEl);
+    if (mode === 'whip') {
+      tl.set(nextLayerEl, { autoAlpha: 0 }, 0).set(nextLayerEl, { autoAlpha: 1 }, at);
+      whip(prevLayerEl, nextLayerEl, at, { dur, sound });
+    } else if (mode === 'smear') {
+      const swapT = smear('#stage', at, { h: stage().offsetHeight * 0.65, color, dur });
+      tl.set(nextLayerEl, { autoAlpha: 0 }, 0).set(nextLayerEl, { autoAlpha: 1 }, swapT);
+      if (prevLayerEl) tl.set($(prevLayerEl), { autoAlpha: 0 }, swapT + F);
+    } else {
+      irisWipe(nextLayerEl, at, { dur, from, sound });
+      if (prevLayerEl) tl.set($(prevLayerEl), { autoAlpha: 0 }, at + dur + F);
+    }
+    return at + dur;
+  }
+
   /* ── Non-Destructive Piecewise-Linear Music Beat-Sync Warp ────────────── */
   function applyWarp(warpPoints) {
     if (!Array.isArray(warpPoints) || warpPoints.length < 2) return;
@@ -1417,6 +1464,9 @@
     parade3d,
     whipReveal,
     logoZoomLoop,
+    macroTilt,
+    rackFocus,
+    worldShift,
     applyWarp
   };
 

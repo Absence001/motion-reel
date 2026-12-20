@@ -85,13 +85,13 @@ test('init, density, short render, contact sheet, and QA pass end-to-end', async
   }
 });
 
-test('default custom preset scaffolds clean canvas and passes render + QA', async () => {
+test('default custom preset scaffolds 3D dual-world canvas and passes render + QA', async () => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mr-custom-'));
   try {
     const initRes = initProject(workDir, { brand: 'BreathTest', accent: '#60a5fa' });
     assert.equal(initRes.preset, 'custom');
     const outMp4 = path.join(workDir, 'out', 'custom.mp4');
-    await renderScene(workDir, outMp4, { preset: 'draft', from: 0, to: 1.5, fps: 30, scale: 0.5, mblur: 1 });
+    await renderScene(workDir, outMp4, { preset: 'draft', from: 0, to: 3.6, fps: 30, scale: 0.5, mblur: 1 });
     const qa = auditVideo(outMp4, { expectFps: 30, expectWidth: 960, expectHeight: 540 });
     assert.equal(qa.passed, true, `Custom preset QA failures: ${JSON.stringify(qa.failures)}`);
   } finally {

@@ -38,7 +38,18 @@ description: "Create original 60fps product motion videos, launch reels, continu
 
 ---
 
-## 2. Стартовые пресеты (`init --preset`)
+## 2. Обязательная хореография кадра (Кинематографический минимум)
+
+Отказ от клонирования чужого сюжета **не означает плоский 2D-ролик**. На любой ролик длиной 12–20 с (кроме минималистичного `app-demo`) обязательно закладывай все 4 опоры:
+
+1. **Минимум 3 разных ракурса камеры** — никогда не держи статичный фронтальный экран. Чередуй: вход/орбита в перспективе → **наклонный 3D макро-проезд** (`M.cam3d` / `M.macroTilt`, наезд на конкретную деталь UI или объект под углом `rx/ry/rz`) → плавный dolly-out или оптический перевод фокуса (`M.rackFocus`).
+2. **Обязательный контраст миров (тёмный ↔ светлый / акцент)** — минимум **1 мотивированная смена полярности фона** под движением (`M.worldShift` через `iris`/`smear`/`whip`, `M.portalExpand`, `M.grow` или `M.bg` под пролётом). Никаких затемнений в чёрный в середине ролика.
+3. **Минимум 4 разных типа переходов из `T1–T18`** — один тип перехода не повторяется дважды подряд. На каждый быстрый пролёт камеры, скролл или свайп вешай направленный `M.blurX` (плюс настоящий shutter blur `tmix` при рендере).
+4. **Свет, тактильность и чистый финал** — минимум 2 живых световых/тактильных акцента под тон продукта (`M.shimmerSweep`, `M.rackFocus`, `M.snapSwap`, `M.tapRing`, авторский Canvas-свет), затем уверенный финальный холд `1.6–2.2 s` и бесшовный выход в цикл.
+
+---
+
+## 3. Стартовые пресеты (`init --preset`)
 
 | Пресет | Когда использовать |
 |---|---|
@@ -51,7 +62,7 @@ description: "Create original 60fps product motion videos, launch reels, continu
 
 ---
 
-## 3. Технический пайплайн (5 команд от идеи до 1080p60 / 4K)
+## 4. Технический пайплайн (5 команд от идеи до 1080p60 / 4K)
 
 Корень установленного скилла — `MOTION_REEL` (директория этого `SKILL.md`). CLI сам монтирует `/kit/*` и `/vendor/gsap/*` через встроенный локальный HTTP-сервер — копировать файлы кита в проект не нужно.
 
@@ -79,7 +90,7 @@ node "$MOTION_REEL/scripts/cli.mjs" qa ./my-reel/out/final_1080p60.mp4 --fps 60 
 
 ---
 
-## 4. Правила кода сцен (`window.M`)
+## 5. Правила кода сцен (`window.M`)
 
 - **Полная детерминированность:** никаких `setTimeout`, `requestAnimationFrame`, `Date.now()`, `Math.random()` и CSS `transition` — только твины на `M.tl` и `M.rng(seed)`. Любой кастомный Canvas/SVG/WebGL-эффект должен полностью перерисовываться от прогресса `p` в `onUpdate` на `M.tl`.
 - **Сначала `await M.preload([...])`, потом сборка таймлайна** — иначе `M.rectAt` / `M.cam` / `M.handoff` измерят незагруженный `<img>` как `0 px`.
@@ -91,15 +102,15 @@ node "$MOTION_REEL/scripts/cli.mjs" qa ./my-reel/out/final_1080p60.mp4 --fps 60 
 
 | Группа | Основные вызовы |
 |---|---|
-| **3D, камеры и свет** | `M.phone3d`, `M.cam3d`, `M.cam`, `M.flipReveal3d`, `M.shimmerSweep`, `M.rays`, `M.flash`, `M.blurX` |
+| **3D, камеры и свет** | `M.phone3d`, `M.cam3d`, `M.macroTilt`, `M.rackFocus`, `M.cam`, `M.flipReveal3d`, `M.shimmerSweep`, `M.rays`, `M.flash`, `M.blurX` |
 | **Композиция и UI** | `M.phone`, `M.frameIn`, `M.snapSwap`, `M.pointer`, `M.cursor`, `M.tapRing`, `M.toggle`, `M.select`, `M.type`, `M.roll`, `M.count`, `M.ring` |
 | **Появление и микро-жизнь** | `M.seed`, `M.draw`, `M.pop`, `M.blurIn`, `M.blurOut`, `M.rise`, `M.fadeUp`, `M.chips`, `M.words`, `M.float`, `M.wiggle`, `M.poses`, `M.spinY`, `M.burst`, `M.confetti` |
-| **Переходы `T1–T18`** | `M.morph`, `M.grow`, `M.collapse`, `M.iris`, `M.irisWipe`, `M.handoff`, `M.liftOut`, `M.flip`, `M.swap`, `M.scrollWhip`, `M.whip`, `M.smear`, `M.portalExpand`, `M.starWarp`, `M.kineticStack`, `M.parade3d`, `M.whipReveal`, `M.logoZoomLoop` |
+| **Переходы `T1–T18` и миры** | `M.worldShift`, `M.morph`, `M.grow`, `M.collapse`, `M.iris`, `M.irisWipe`, `M.handoff`, `M.liftOut`, `M.flip`, `M.swap`, `M.scrollWhip`, `M.whip`, `M.smear`, `M.portalExpand`, `M.starWarp`, `M.kineticStack`, `M.parade3d`, `M.whipReveal`, `M.logoZoomLoop` |
 | **Среда и синхрон** | `M.bg`, `M.gradient(...)`, `M.sfx`, `M.applyWarp(points)`, `M.loadConfig`, `M.preload`, `M.done` |
 
 ---
 
-## 5. Документация по запросу (читай только нужное)
+## 6. Документация по запросу (читай только нужное)
 
 | Задача | Файл |
 |---|---|
