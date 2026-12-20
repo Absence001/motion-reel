@@ -1,0 +1,26 @@
+{
+  "brand": "dresser",
+  "format": "16x9",
+  "fps": 60,
+  "accent": "#3b82f6",
+  "deviceLabel": "iPhone 17 Pro Max",
+  "deviceBadge": "3D",
+  "finishLabel": "Silver",
+  "ctaLabel": "Render",
+  "doneLabel": "Rendered",
+  "taglineWords": ["Phones", "iPads", "&", "more"],
+  "screens": {
+    "mobilePreview": null,
+    "hero": null,
+    "alt": null
+  },
+  "paradeFinishes": [
+    "black",
+    "deep-blue",
+    "silver",
+    "cosmic-orange",
+    "sky-blue",
+    "lavender",
+    "burgundy"
+  ]
+}

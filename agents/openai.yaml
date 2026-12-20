@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Reel"
+  short_description: "Create 60fps product launch reels, one-take feature stories, and app demos with AI agents."
+  default_prompt: "Use $motion-reel to create a 15-second 1080p60 product launch reel with 3D device shots, smooth UI macro sweep, portal transition, kinetic typography, and procedural UI sound."

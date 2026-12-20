@@ -1,0 +1,932 @@
+/* motion-reel kit CSS — unified runtime styles for Launch Reel (Dresser), Feature Story (Dodo), and App Demo (Showtime).
+   Stage format: <body data-format="16x9|1x1|1x1-hd|9x16|4x5"> */
+
+:root {
+  /* Neutral worlds */
+  --bg: #f5f5f7;
+  --bg-white: #ffffff;
+  --bg-dark: #111113;
+  --bg-dark2: #1c1c1f;
+  --bg-void: #070709;
+
+  /* Brand accent (overridden per project) */
+  --accent: #3b82f6;
+  --accent-2: #8b5cf6;
+  --accent-soft: #dbeafe;
+  --portal-blue: #3984f7;
+  --orange-grad: linear-gradient(180deg, #fc771b 0%, #ee630f 55%, #e14f01 100%);
+
+  /* Ink & lines */
+  --green: #2ebd59;
+  --ink: #111113;
+  --ink-2: #76767d;
+  --ink-on-dark: #f4f4f6;
+  --ink-on-dark-muted: rgba(244, 244, 246, 0.56);
+  --line: #ececef;
+  --line-dark: rgba(255, 255, 255, 0.11);
+
+  /* Optical shadows */
+  --card-shadow: 0 24px 60px rgba(17, 17, 30, 0.1), 0 4px 14px rgba(17, 17, 30, 0.05);
+  --lift-shadow: 0 40px 90px rgba(17, 17, 30, 0.24), 0 8px 20px rgba(17, 17, 30, 0.08);
+  --studio-shadow: 0 45px 110px rgba(10, 12, 22, 0.24), 0 12px 28px rgba(10, 12, 22, 0.12);
+
+  /* Typography */
+  --font-ui: 'SF Pro Text', 'SF Pro Display', -apple-system, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  --font-display: 'SF Pro Display', 'Helvetica Neue', -apple-system, 'Inter Display', 'Segoe UI', system-ui, sans-serif;
+  --font-accent: 'Accent', 'SF Pro Display', 'Helvetica Neue', 'Inter Display', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070709;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--ink);
+}
+
+/* Stage dimensions */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body[data-format="1x1"] #stage {
+  width: 1080px;
+  height: 1080px;
+}
+
+body[data-format="1x1-hd"] #stage {
+  width: 1920px;
+  height: 1920px;
+}
+
+body[data-format="9x16"] #stage {
+  width: 1080px;
+  height: 1920px;
+}
+
+body[data-format="4x5"] #stage {
+  width: 1080px;
+  height: 1350px;
+}
+
+/* Live browser preview auto-fit (disabled during headless render) */
+body.mr-interactive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0c10;
+}
+
+body.mr-interactive #stage {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform-origin: center center;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Base layer system */
+.scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+.stage3d {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.cam3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.abs {
+  position: absolute;
+}
+
+#fly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.flying {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+}
+
+.bgstack {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bgfill {
+  position: absolute;
+  inset: 0;
+}
+
+.bgstack ~ * {
+  z-index: 1;
+}
+
+/* Typography & isolated UI surfaces */
+.card {
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: var(--card-shadow);
+}
+
+.card-dark {
+  background: #17171b;
+  color: var(--ink-on-dark);
+  border: 1px solid var(--line-dark);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.pill {
+  border-radius: 999px;
+}
+
+.accent {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.caption {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.btn {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ═══ 2D iPhone Mockup (Dodo / Showtime compatible, 393×852 pt screen) ═══ */
+.phone {
+  position: absolute;
+  width: 425px;
+  height: 884px;
+  transform-origin: 50% 50%;
+}
+
+.phone .screen {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 393px;
+  height: 852px;
+  border-radius: 56px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.phone .bezel {
+  position: absolute;
+  inset: 0;
+  border-radius: 72px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 16px #16161a,
+    inset 0 0 0 18px #3f3f46,
+    0 40px 90px rgba(0, 0, 0, 0.22);
+}
+
+.phone.finish-silver .bezel {
+  box-shadow:
+    inset 0 0 0 13px #141417,
+    inset 0 0 0 17px #d7dadf,
+    0 40px 90px rgba(0, 0, 0, 0.22);
+}
+
+.phone .island {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  background: #060608;
+  border-radius: 20px;
+  z-index: 20;
+}
+
+.phone .status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 34px 0 46px;
+  font: 600 16px/1 var(--font-ui);
+  z-index: 19;
+}
+
+.phone.dark .status {
+  color: #ffffff;
+}
+
+.phone .homebar {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  width: 140px;
+  height: 5px;
+  margin-left: -70px;
+  border-radius: 3px;
+  background: rgba(17, 17, 19, 0.85);
+  z-index: 19;
+}
+
+.phone.dark .homebar {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.phone .content {
+  position: absolute;
+  inset: 0;
+}
+
+/* ═══ True 3D Extruded Phone Rig (Dresser-grade front + metallic rim + camera plateau back) ═══ */
+.phone3d {
+  --p3-w: 424px;
+  --p3-h: 880px;
+  --p3-d: 26px;
+  --p3-frame: linear-gradient(145deg, #d7dce3 0%, #8d939e 45%, #e4e8ef 100%);
+  --p3-side: linear-gradient(180deg, #989fa9 0%, #e4e7ec 22%, #6c727d 54%, #cfd5dd 82%, #7d8490 100%);
+  --p3-back: linear-gradient(160deg, #d9dde3 0%, #c1c6cf 55%, #adb3bd 100%);
+  --p3-plateau: linear-gradient(150deg, #c6cbd3 0%, #aeb4be 100%);
+  --p3-ring: #9da4b0;
+
+  position: absolute;
+  width: var(--p3-w);
+  height: var(--p3-h);
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.phone3d[data-finish="black"] {
+  --p3-frame: linear-gradient(145deg, #3c3e45 0%, #191a1f 48%, #474a53 100%);
+  --p3-side: linear-gradient(180deg, #27292e 0%, #4e525c 24%, #18191e 54%, #3e424b 82%, #1d1f25 100%);
+  --p3-back: linear-gradient(160deg, #2b2d34 0%, #1c1e24 55%, #14151a 100%);
+  --p3-plateau: linear-gradient(150deg, #262830 0%, #191b21 100%);
+  --p3-ring: #4c505b;
+}
+
+.phone3d[data-finish="deep-blue"] {
+  --p3-frame: linear-gradient(145deg, #4b6185 0%, #1c2a42 48%, #546d96 100%);
+  --p3-side: linear-gradient(180deg, #263957 0%, #5c76a0 24%, #1a273e 54%, #455c82 82%, #1d2c46 100%);
+  --p3-back: linear-gradient(160deg, #293e61 0%, #1d2e4a 55%, #152238 100%);
+  --p3-plateau: linear-gradient(150deg, #263a5c 0%, #1a2943 100%);
+  --p3-ring: #5a74a0;
+}
+
+.phone3d[data-finish="cosmic-orange"] {
+  --p3-frame: linear-gradient(145deg, #e78a55 0%, #a9491c 48%, #f09c69 100%);
+  --p3-side: linear-gradient(180deg, #b85525 0%, #f1a06f 24%, #8d3912 54%, #dc7843 82%, #9a4218 100%);
+  --p3-back: linear-gradient(160deg, #cf6732 0%, #b55020 55%, #943d14 100%);
+  --p3-plateau: linear-gradient(150deg, #c65e2b 0%, #a44519 100%);
+  --p3-ring: #f2a97e;
+}
+
+.phone3d[data-finish="sky-blue"] {
+  --p3-frame: linear-gradient(145deg, #cce0f0 0%, #8aa9c4 48%, #dcebf7 100%);
+  --p3-side: linear-gradient(180deg, #98b5ce 0%, #e0eef9 24%, #7494b0 54%, #bfd5e8 82%, #86a4be 100%);
+  --p3-back: linear-gradient(160deg, #bfd5e8 0%, #a5c0d8 55%, #91afc9 100%);
+  --p3-plateau: linear-gradient(150deg, #b6cde1 0%, #9ab6cf 100%);
+  --p3-ring: #d6e6f4;
+}
+
+.phone3d[data-finish="lavender"] {
+  --p3-frame: linear-gradient(145deg, #d7cef0 0%, #9b8ec4 48%, #e4def7 100%);
+  --p3-side: linear-gradient(180deg, #a79bce 0%, #e5dff8 24%, #8274ae 54%, #cbc1e8 82%, #9487be 100%);
+  --p3-back: linear-gradient(160deg, #cec4ea 0%, #b7abdc 55%, #a395cc 100%);
+  --p3-plateau: linear-gradient(150deg, #c4b9e3 0%, #ab9ed1 100%);
+  --p3-ring: #e1daf5;
+}
+
+.phone3d[data-finish="burgundy"] {
+  --p3-frame: linear-gradient(145deg, #864857 0%, #441c27 48%, #965564 100%);
+  --p3-side: linear-gradient(180deg, #562432 0%, #9a5a6a 24%, #3c1721 54%, #7c3f4f 82%, #4a1e2a 100%);
+  --p3-back: linear-gradient(160deg, #672f3e 0%, #52222f 55%, #3d1822 100%);
+  --p3-plateau: linear-gradient(150deg, #5f2a38 0%, #481d29 100%);
+  --p3-ring: #a16574;
+}
+
+.phone3d .p3-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 68px;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.phone3d .p3-front {
+  transform: translateZ(calc(var(--p3-d) / 2));
+  background: var(--p3-frame);
+  padding: 6px;
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.35);
+}
+
+.phone3d .p3-front-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 62px;
+  background: #0a0a0c;
+  padding: 11px;
+  overflow: hidden;
+}
+
+.phone3d .p3-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 52px;
+  overflow: hidden;
+  background: #0d0d10;
+}
+
+.phone3d .p3-screen-content {
+  position: absolute;
+  inset: 0;
+}
+
+.phone3d .p3-glass-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 26%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.phone3d .p3-island {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 118px;
+  height: 34px;
+  margin-left: -59px;
+  background: #050507;
+  border-radius: 20px;
+  z-index: 22;
+}
+
+.phone3d .p3-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 30px 0 38px;
+  font: 600 15px/1 var(--font-ui);
+  color: #111113;
+  z-index: 21;
+}
+
+.phone3d.dark .p3-status {
+  color: #ffffff;
+}
+
+.phone3d .p3-homebar {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: rgba(17, 17, 19, 0.85);
+  z-index: 21;
+}
+
+.phone3d.dark .p3-homebar {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Back face with wide modern camera plateau */
+.phone3d .p3-back {
+  transform: rotateY(180deg) translateZ(calc(var(--p3-d) / 2));
+  background: var(--p3-frame);
+  padding: 6px;
+}
+
+.phone3d .p3-back-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 62px;
+  background: var(--p3-back);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.phone3d .p3-back-plate {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 292px;
+  bottom: 42px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.phone3d .p3-plateau {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 26px;
+  height: 222px;
+  border-radius: 46px;
+  background: var(--p3-plateau);
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.phone3d .p3-lens {
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #2a3040 0%, #101218 48%, #07080b 78%, #1d212b 100%);
+  border: 5px solid var(--p3-ring);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.35),
+    inset 0 2px 4px rgba(255, 255, 255, 0.16);
+}
+
+.phone3d .p3-lens::after {
+  content: '';
+  position: absolute;
+  inset: 21px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #4f7cff 0%, #152142 36%, #070910 72%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+.phone3d .p3-lens.l1 {
+  left: 20px;
+  top: 18px;
+}
+
+.phone3d .p3-lens.l2 {
+  left: 20px;
+  bottom: 18px;
+}
+
+.phone3d .p3-lens.l3 {
+  left: 112px;
+  top: 70px;
+}
+
+.phone3d .p3-flash {
+  position: absolute;
+  right: 34px;
+  top: 40px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fffef2 0%, #f2d99b 58%, #b39864 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+.phone3d .p3-lidar {
+  position: absolute;
+  right: 34px;
+  bottom: 42px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #282a33 0%, #090a0e 85%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14);
+}
+
+/* Extruded metallic edge slabs (for realistic thickness during 3D spins & parades) */
+.phone3d .p3-slab {
+  position: absolute;
+  inset: 0;
+  border-radius: 68px;
+  background: var(--p3-side);
+  pointer-events: none;
+}
+
+.phone3d .p3-side-l,
+.phone3d .p3-side-r {
+  position: absolute;
+  top: 66px;
+  bottom: 66px;
+  width: var(--p3-d);
+  background: var(--p3-side);
+  pointer-events: none;
+}
+
+.phone3d .p3-side-l {
+  left: calc(var(--p3-d) / -2);
+  transform: rotateY(-90deg);
+}
+
+.phone3d .p3-side-r {
+  right: calc(var(--p3-d) / -2);
+  transform: rotateY(90deg);
+}
+
+.phone3d .p3-hw-btn {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ═══ Holographic Shimmer Sweep (Dresser Act 4) ═══ */
+.shimmer-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-sweep {
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(
+    96deg,
+    transparent 0%,
+    rgba(99, 102, 241, 0.25) 14%,
+    rgba(99, 102, 241, 0.92) 34%,
+    rgba(168, 85, 247, 0.98) 54%,
+    rgba(56, 189, 248, 0.9) 74%,
+    transparent 94%
+  );
+  box-shadow: inset 0 0 28px rgba(139, 92, 246, 0.65);
+  mix-blend-mode: lighten;
+}
+
+/* ═══ Cursors & Touch Indicators (Single-cursor contract) ═══ */
+.hand {
+  position: absolute;
+  pointer-events: none;
+  z-index: 55;
+  transform-origin: 30% 10%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.24));
+}
+
+.hand svg,
+.mac-cursor svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mac-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 56;
+  transform-origin: 18% 12%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+}
+
+.ripple {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(17, 17, 19, 0.16);
+  pointer-events: none;
+  z-index: 52;
+}
+
+/* Showtime-inspired translucent glass tap ring */
+.tap-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 54;
+  border: 5px solid rgba(255, 255, 255, 0.82);
+  background: radial-gradient(circle, rgba(167, 195, 238, 0.26) 0%, rgba(167, 195, 238, 0.46) 72%, rgba(255, 255, 255, 0.65) 100%);
+  box-shadow:
+    0 10px 30px rgba(49, 123, 255, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ═══ Toggle, Digits, Rings, Typing ═══ */
+.toggle {
+  position: relative;
+  border-radius: 999px;
+  background: #3a3a40;
+}
+
+.toggle.light {
+  background: #e3e3e8;
+}
+
+.toggle .knob {
+  position: absolute;
+  left: 8%;
+  top: 8%;
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transform-origin: 50% 50%;
+}
+
+.seed {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.09em;
+  min-width: 3px;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  margin-left: 0.06em;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #93c5fd, var(--accent));
+}
+
+.roll {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.rcol {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.rstrip {
+  display: flex;
+  flex-direction: column;
+}
+
+.rstrip span,
+.rch {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.rch {
+  display: inline-block;
+}
+
+.ringsvg {
+  display: block;
+  overflow: visible;
+}
+
+/* ═══ Particles, Light, Portal Warp, Kinetic Type ═══ */
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+
+.coin {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd0a8 0%, #ff9a4d 30%, #ff6900 62%, #d94e00 100%);
+  box-shadow:
+    inset 0 -6px 0 rgba(120, 40, 0, 0.28),
+    inset 0 4px 0 rgba(255, 255, 255, 0.45);
+}
+
+.coin::after {
+  content: '';
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.75);
+}
+
+.confetti {
+  border-radius: 3px;
+}
+
+.flash,
+.rays,
+.glow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.flash {
+  inset: 0;
+}
+
+.rays,
+.glow {
+  border-radius: 50%;
+}
+
+.smear {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 30;
+  filter: blur(28px);
+  background: linear-gradient(90deg, transparent 0%, var(--c) 35%, var(--c) 55%, transparent 100%);
+  opacity: 0.9;
+  transform-origin: 50% 50%;
+}
+
+.portal-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--portal-blue);
+}
+
+.warp-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.warp-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 62px;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 4px 28px rgba(15, 45, 120, 0.22);
+}
+
+.kinetic-word {
+  position: absolute;
+  left: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 205px;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  color: #0d0d10;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.brand-pill-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 46px 22px;
+  border-radius: 999px;
+  border: 6px solid #8a8a92;
+  color: #8a8a92;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 112px;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+}
+
+/* ═══ Live Browser Preview Scrubber (never shown in headless renders) ═══ */
+.mr-scrubber {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(18, 19, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: #f4f4f6;
+  font: 500 13px/1 var(--font-mono);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+.mr-scrubber button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font: 600 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.mr-scrubber button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mr-scrubber input[type="range"] {
+  width: 340px;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}

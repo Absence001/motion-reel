@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>motion-reel — Launch Reel (Dresser 7-Act)</title>
+  <link rel="stylesheet" href="/kit/motion.css" />
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/CustomEase.min.js"></script>
+  <script src="/kit/motion.js"></script>
+  <style>
+    /* Self-contained classes for launch-reel template */
+    .lr-void {
+      background: radial-gradient(circle at 50% 42%, #14151c 0%, #070709 68%, #030305 100%);
+    }
+
+    /* Procedural default app UI when user has not provided screenshots yet */
+    .demo-map-screen {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 52% 45%, rgba(247, 214, 72, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 38% 60%, rgba(250, 204, 21, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 68% 58%, rgba(234, 179, 8, 0.16) 0%, transparent 36%),
+        repeating-radial-gradient(circle at 54% 48%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 18px),
+        linear-gradient(180deg, #101216 0%, #0b0c0f 100%);
+      color: #f4f4f6;
+      font-family: var(--font-ui);
+    }
+
+    .demo-dots {
+      position: absolute;
+      inset: 60px 18px 230px 18px;
+      background-image:
+        radial-gradient(#facc15 1.8px, transparent 2px),
+        radial-gradient(#fde047 1.3px, transparent 1.6px),
+        radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.5px);
+      background-size: 38px 34px, 27px 23px, 19px 19px;
+      background-position: 0 0, 13px 17px, 5px 9px;
+      mask-image: radial-gradient(ellipse 68% 64% at 54% 52%, #000 18%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 64% at 54% 52%, #000 18%, transparent 78%);
+      opacity: 0.9;
+    }
+
+    .demo-mascot {
+      position: absolute;
+      left: 50%;
+      top: 41%;
+      transform: translate(-50%, -50%);
+      width: 112px;
+      height: 112px;
+      border-radius: 34px;
+      background: radial-gradient(circle at 38% 30%, #ff9b54 0%, #f97316 58%, #c2410c 100%);
+      box-shadow: 0 22px 46px rgba(249, 115, 22, 0.36), inset 0 3px 6px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+    }
+
+    .demo-player {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 30px;
+      padding: 20px 22px 18px;
+      border-radius: 28px;
+      background: rgba(24, 25, 31, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+    }
+
+    .demo-player-meta {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+      margin-bottom: 6px;
+    }
+
+    .demo-player-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .demo-player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+
+    .demo-play-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .demo-play-btn span {
+      width: 5px;
+      height: 18px;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    /* Mobile editor UI inside Act 1 phone */
+    .mob-editor {
+      position: absolute;
+      inset: 0;
+      background: #101115;
+      padding: 66px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #f4f4f6;
+    }
+
+    .mob-preview-box {
+      height: 360px;
+      border-radius: 22px;
+      background: #070709;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mob-mini-phone {
+      width: 152px;
+      height: 306px;
+      border-radius: 26px;
+      border: 4px solid #c9cdd4;
+      background: #0b0c10;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .mob-sec-title {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .mob-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mob-pill {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      background: #1b1c22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #f4f4f6;
+    }
+
+    .mob-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .mob-toggle-on {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #3b82f6;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .mob-toggle-on::after {
+      content: '';
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    /* Desktop Workspace (Act 3 & Act 4) */
+    .desk-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1520px;
+      height: 890px;
+      transform: translate(-50%, -50%);
+      border-radius: 26px;
+      background: #111216;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 50px 140px rgba(0, 0, 0, 0.72);
+      display: grid;
+      grid-template-columns: 1fr 376px;
+      overflow: hidden;
+    }
+
+    .desk-canvas-area {
+      position: relative;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.5px),
+        #0c0d10;
+      background-size: 22px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .desk-card {
+      position: absolute;
+      width: 720px;
+      height: 760px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .desk-card-alt {
+      width: 900px;
+      height: 675px;
+      border-radius: 22px;
+    }
+
+    .desk-sidebar {
+      position: relative;
+      background: #16171c;
+      border-left: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: #f4f4f6;
+    }
+
+    .sb-brand {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      padding: 5px 15px 6px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: rgba(255, 255, 255, 0.86);
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+
+    .sb-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.44);
+      margin-bottom: 8px;
+    }
+
+    .sb-field {
+      height: 48px;
+      border-radius: 12px;
+      background: #202128;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 500;
+      color: #f5f5f7;
+      margin-bottom: 10px;
+    }
+
+    .sb-field-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 8;
+    }
+
+    .sb-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sb-chev {
+      opacity: 0.45;
+      font-size: 12px;
+      position: relative;
+      z-index: 8;
+    }
+
+    .sb-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sb-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .sb-swatch {
+      height: 62px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    }
+
+    .sb-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .sb-cta {
+      margin-top: auto;
+      height: 58px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #111113;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Act 4 dedicated macro-resolution sidebar panel for crisp tilted 3D dive */
+    .macro-panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 680px;
+      padding: 46px 46px 52px;
+      border-radius: 40px;
+      background: #16171c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 60px 150px rgba(0, 0, 0, 0.72);
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      color: #f4f4f6;
+    }
+
+    .macro-panel .sb-brand {
+      font-size: 34px;
+      padding: 8px 26px 10px;
+      border-width: 3px;
+    }
+
+    .macro-panel .sb-label {
+      font-size: 21px;
+      margin-bottom: 14px;
+    }
+
+    .macro-panel .sb-field {
+      height: 82px;
+      border-radius: 20px;
+      padding: 0 26px;
+      font-size: 26px;
+      margin-bottom: 16px;
+    }
+
+    .macro-panel .sb-badge {
+      font-size: 17px;
+      padding: 4px 11px;
+      border-radius: 9px;
+    }
+
+    .macro-panel .mob-toggle-on {
+      width: 76px;
+      height: 44px;
+    }
+
+    .macro-panel .mob-toggle-on::after {
+      width: 34px;
+      height: 34px;
+      right: 5px;
+      top: 5px;
+    }
+
+    .macro-panel .sb-swatches {
+      gap: 18px;
+    }
+
+    .macro-panel .sb-swatch {
+      height: 112px;
+      border-radius: 24px;
+      border-width: 4px;
+    }
+
+    .macro-panel .sb-cta {
+      height: 98px;
+      border-radius: 24px;
+      font-size: 30px;
+      margin-top: 12px;
+    }
+
+    /* Act 6 & 7 Pure White Studio */
+    .studio-white {
+      background: #ffffff;
+    }
+
+    .loop-black {
+      position: absolute;
+      inset: 0;
+      background: #040406;
+      z-index: 95;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body data-format="16x9" data-fps="60">
+  <div id="stage">
+    <!-- ACT 1 & 2: 3D Hero Entrance, 360 Flip Reveal & Dolly Pullback -->
+    <div class="layer lr-void" id="act12">
+      <div class="stage3d" id="s3d-hero"></div>
+    </div>
+
+    <!-- ACT 3: Full Desktop Workspace + Instant Preset Snap-Swap -->
+    <div class="layer lr-void" id="act3" style="z-index: 10"></div>
+
+    <!-- ACT 4: Tilted 3D Macro Camera Sweep + Shimmer + Render Click -->
+    <div class="layer lr-void" id="act4" style="z-index: 20">
+      <div class="stage3d">
+        <div class="cam3d" id="macro-cam"></div>
+      </div>
+    </div>
+
+    <!-- ACT 5: Button-to-Portal Explosion + Starfield Warp Progress -->
+    <div class="layer portal-layer" id="act5" style="z-index: 30"></div>
+
+    <!-- ACT 6 & 7: Pure White Studio — Kinetic Bold Type + 3D Parade + Brand Logo Hold + Loop Zoom -->
+    <div class="layer studio-white" id="act67" style="z-index: 40">
+      <div class="layer" id="kinetic-layer"></div>
+      <div class="layer" id="parade-layer"></div>
+      <div class="center" id="final-logo"></div>
+    </div>
+
+    <!-- Top Overlay Layer (Single macOS Cursor) -->
+    <div class="layer" id="over" style="z-index: 80; pointer-events: none"></div>
+
+    <!-- Seamless Loop Black Reset -->
+    <div class="loop-black" id="loop-black"></div>
+  </div>
+
+  <script>
+    (async () => {
+      const cfg = await M.loadConfig('./config.json', {
+        brand: 'dresser',
+        format: '16x9',
+        accent: '#3b82f6',
+        deviceLabel: 'iPhone 17 Pro Max',
+        deviceBadge: '3D',
+        finishLabel: 'Silver',
+        ctaLabel: 'Render',
+        doneLabel: 'Rendered',
+        taglineWords: ['Phones', 'iPads', '&', 'more'],
+        screens: { mobilePreview: null, hero: null, alt: null },
+        paradeFinishes: ['black', 'deep-blue', 'silver', 'cosmic-orange', 'sky-blue', 'lavender', 'burgundy']
+      });
+
+      document.body.dataset.format = cfg.format || '16x9';
+      document.documentElement.style.setProperty('--accent', cfg.accent);
+      document.documentElement.style.setProperty('--portal-blue', cfg.accent);
+
+      await M.preload([cfg.screens?.mobilePreview, cfg.screens?.hero, cfg.screens?.alt]);
+
+      const { tl, E, $, el } = M;
+
+      function heroScreenHtml(station = 'KROQ 106.7', city = 'LOS ANGELES, UNITED STATES', icon = '🦊') {
+        if (cfg.screens?.hero) {
+          return `<img src="${cfg.screens.hero}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+        }
+        return `<div class="demo-map-screen">
+          <div class="demo-dots"></div>
+          <div class="demo-mascot">${icon}</div>
+          <div class="demo-player">
+            <div class="demo-player-meta">${city}</div>
+            <div class="demo-player-title">• ${station}</div>
+            <div class="demo-player-controls">
+              <span style="opacity:.5;font-size:18px">⇪</span>
+              <div class="demo-play-btn"><span></span><span></span></div>
+              <span style="opacity:.5;font-size:18px">♡</span>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function mobileAppHtml() {
+        if (cfg.screens?.mobilePreview) {
+          return `<img src="${cfg.screens.mobilePreview}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+        }
+        return `<div class="mob-editor">
+          <div class="mob-preview-box">
+            <div class="mob-mini-phone">${heroScreenHtml()}</div>
+          </div>
+          <div>
+            <div class="mob-sec-title">Device</div>
+            <div class="mob-row">
+              <div class="mob-pill"><span>17 Pro Max</span><span class="mob-tag">${cfg.deviceBadge}</span></div>
+              <div class="mob-pill" style="flex:.7"><span>${cfg.finishLabel}</span></div>
+              <div class="mob-toggle-on"></div>
+            </div>
+          </div>
+          <div>
+            <div class="mob-sec-title">Size &amp; Position</div>
+            <div class="mob-row">
+              <div class="mob-pill"><span style="opacity:.5">Scale</span><span>140%</span></div>
+              <div class="mob-pill"><span style="opacity:.5">X</span><span>0px</span></div>
+              <div class="mob-pill"><span style="opacity:.5">Y</span><span>100px</span></div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════
+         ACT 1 & 2 (0.00s – 4.15s): 3D Phone Entrance → 360° Flip → Pullback
+         ═══════════════════════════════════════════════════════════════════ */
+      const heroPhone = M.phone3d({
+        id: 'hero-phone',
+        finish: 'black',
+        dark: true,
+        scale: 1.08,
+        x: '50%',
+        y: '58%',
+        content: mobileAppHtml()
+      });
+      $('#s3d-hero').appendChild(heroPhone);
+
+      const heroScreenContent = heroPhone.querySelector('.p3-screen-content');
+      const resultOverlay = el(`<div id="hero-result" style="position:absolute;inset:0">${heroScreenHtml()}</div>`);
+      heroScreenContent.appendChild(resultOverlay);
+      gsap.set(resultOverlay, { autoAlpha: 0 });
+
+      // Smooth 3D hero entrance from bottom-left into angled floating orbit
+      tl.fromTo(
+        heroPhone,
+        { x: -240, y: 240, z: -260, rotationY: -36, rotationX: 12, rotationZ: -4, scale: 0.78, autoAlpha: 0 },
+        { x: 0, y: 40, z: 0, rotationY: -10, rotationX: 8, rotationZ: -2, scale: 1.06, autoAlpha: 1, duration: 0.85, ease: E.arrive },
+        0
+      ).to(
+        heroPhone,
+        { rotationY: 14, rotationX: 4, y: 12, duration: 0.85, ease: E.soft },
+        0.85
+      );
+
+      // T15: 360° 3D flip revealing rear titanium camera plateau → swapping live screen at back midpoint!
+      M.flipReveal3d(heroPhone, 1.55, {
+        dur: 0.86,
+        endScale: 1.38,
+        endY: 140,
+        endRx: 2,
+        endRy: 0,
+        turns: 1,
+        onMidpoint: (midT) => {
+          tl.set(resultOverlay, { autoAlpha: 1 }, midT);
+          tl.set(heroPhone, { attr: { 'data-finish': 'silver' } }, midT);
+        }
+      });
+
+      // Readable close-up hold (2.42s – 3.05s) with micro-life drift, then smooth dolly pullback
+      tl.to(heroPhone, { y: 124, rotationY: -4, duration: 0.62, ease: E.soft }, 2.43)
+        .to(heroPhone, { scale: 0.84, y: -62, rotationY: 0, rotationX: 0, duration: 0.92, ease: E.move }, 3.05);
+
+      /* ═══════════════════════════════════════════════════════════════════
+         ACT 3 (4.15s – 5.20s): Desktop App Reveal + Crisp 1-Frame Preset Snap
+         ═══════════════════════════════════════════════════════════════════ */
+      const swatches = [
+        'linear-gradient(135deg,#e9d5ff,#93c5fd)',
+        'linear-gradient(135deg,#f9a8d4,#fde047)',
+        'linear-gradient(135deg,#67e8f9,#3b82f6)',
+        'linear-gradient(135deg,#86efac,#38bdf8)',
+        'linear-gradient(135deg,#1e1f26,#09090b)',
+        'linear-gradient(135deg,#f8fafc,#cbd5e1)',
+        'linear-gradient(135deg,#fca5a5,#f59e0b)',
+        'linear-gradient(135deg,#a78bfa,#34d399)'
+      ];
+
+      const desk = el(`<div class="desk-wrap" id="desk-app">
+        <div class="desk-canvas-area">
+          <div class="desk-card" id="desk-card-1" style="background:${M.gradient('dresser-pastel')}"></div>
+          <div class="desk-card desk-card-alt" id="desk-card-2" style="background:${M.gradient('dresser-cyan')}"></div>
+        </div>
+        <div class="desk-sidebar">
+          <div class="sb-brand">${cfg.brand}</div>
+          <div>
+            <div class="sb-label">Device</div>
+            <div class="sb-field"><span class="sb-field-left">${cfg.deviceLabel} <span class="sb-badge">${cfg.deviceBadge}</span></span><span class="sb-chev">⌄</span></div>
+            <div class="sb-field"><span class="sb-field-left">${cfg.finishLabel}</span><span class="sb-chev">⌄</span></div>
+            <div class="sb-field"><span class="sb-field-left">Model Notch</span><span class="mob-toggle-on"></span></div>
+          </div>
+          <div>
+            <div class="sb-label">Size &amp; Position</div>
+            <div class="sb-field"><span class="sb-field-left" style="opacity:.55">Scale</span><span>220%</span></div>
+            <div class="sb-grid-2">
+              <div class="sb-field"><span style="opacity:.55">H</span><span>0px</span></div>
+              <div class="sb-field"><span style="opacity:.55">V</span><span>-242px</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="sb-label">Background</div>
+            <div class="sb-swatches">
+              ${swatches.map((bg, i) => `<div class="sb-swatch${i === 1 ? ' active' : ''}" id="dsw-${i}" style="background:${bg}"></div>`).join('')}
+            </div>
+          </div>
+          <div class="sb-cta">${cfg.ctaLabel}</div>
+        </div>
+      </div>`);
+      $('#act3').appendChild(desk);
+
+      const deskPhone1 = M.phone3d({ finish: 'silver', dark: true, scale: 1.18, x: '50%', y: '72%', content: heroScreenHtml('KROQ 106.7', 'LOS ANGELES, UNITED STATES', '🐝') });
+      const deskPhone2 = M.phone3d({
+        finish: 'silver',
+        dark: true,
+        scale: 1.46,
+        x: '50%',
+        y: '14%',
+        src: cfg.screens?.alt || null,
+        content: heroScreenHtml('WQXR 105.9 FM', 'NEW YORK, UNITED STATES', '🎧')
+      });
+      $('#desk-card-1').appendChild(deskPhone1);
+      $('#desk-card-2').appendChild(deskPhone2);
+
+      gsap.set('#act3', { autoAlpha: 0 });
+      gsap.set('#desk-card-2', { autoAlpha: 0 });
+
+      // World expand from phone to desktop app
+      tl.set('#act3', { autoAlpha: 1 }, 4.12)
+        .fromTo('#desk-app', { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.28, ease: E.arrive }, 4.12)
+        .set('#act12', { autoAlpha: 0 }, 4.35);
+      M.sfx('pop', 4.14, 0.55);
+
+      // Instant crisp live preset snap-swap at 4.66s (Pastel → Cyan)
+      M.snapSwap('#desk-card-1', '#desk-card-2', 4.66);
+      tl.set('#dsw-1', { borderColor: 'transparent', boxShadow: 'none' }, 4.66)
+        .set('#dsw-2', { borderColor: '#ffffff', boxShadow: '0 0 0 2px rgba(255,255,255,0.4)' }, 4.66);
+
+      /* ═══════════════════════════════════════════════════════════════════
+         ACT 4 (5.20s – 8.65s): Tilted 3D Macro Camera Dive + Shimmer + Click
+         ═══════════════════════════════════════════════════════════════════ */
+      const macroPanel = el(`<div class="macro-panel" id="macro-panel">
+        <div class="sb-brand">${cfg.brand}</div>
+        <div>
+          <div class="sb-label">Device</div>
+          <div class="sb-field" id="mf-device"><span class="sb-field-left">${cfg.deviceLabel} <span class="sb-badge">${cfg.deviceBadge}</span></span><span class="sb-chev">⌄</span></div>
+          <div class="sb-field" id="mf-finish"><span class="sb-field-left">${cfg.finishLabel}</span><span class="sb-chev">⌄</span></div>
+          <div class="sb-field"><span class="sb-field-left">Model Notch</span><span class="mob-toggle-on"></span></div>
+        </div>
+        <div>
+          <div class="sb-label">Size &amp; Position</div>
+          <div class="sb-field"><span class="sb-field-left" style="opacity:.55">Scale</span><span>220%</span></div>
+          <div class="sb-grid-2">
+            <div class="sb-field"><span style="opacity:.55">Horizontal</span><span>0px</span></div>
+            <div class="sb-field"><span style="opacity:.55">Vertical</span><span>-242px</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="sb-label">Background</div>
+          <div class="sb-swatches">
+            ${swatches.map((bg, i) => `<div class="sb-swatch${i === 2 ? ' active' : ''}" style="background:${bg}"></div>`).join('')}
+          </div>
+        </div>
+        <div class="sb-cta" id="macro-render-btn">${cfg.ctaLabel}</div>
+      </div>`);
+      $('#macro-cam').appendChild(macroPanel);
+      gsap.set('#act4', { autoAlpha: 0 });
+
+      // Dive into dramatic tilted 3D macro framing on Device dropdowns
+      tl.set('#act4', { autoAlpha: 1 }, 5.18)
+        .set('#act3', { autoAlpha: 0 }, 5.22)
+        .fromTo(
+          '#macro-cam',
+          { x: 140, y: 510, z: 220, rotationY: -22, rotationX: 11, rotationZ: -6, scale: 1.48 },
+          { x: 40, y: 460, z: 180, rotationY: -15, rotationX: 8, rotationZ: -4, scale: 1.44, duration: 1.05, ease: E.arrive },
+          5.18
+        );
+
+      // Signature Dresser holographic luminous sweeps across Device & Finish pills
+      M.shimmerSweep('#mf-device', 5.24, { dur: 0.78 });
+      M.shimmerSweep('#mf-finish', 5.56, { dur: 0.78 });
+
+      // High-velocity vertical whip-pan down the inspector to Swatches + Render CTA
+      tl.to(
+        '#macro-cam',
+        { x: 0, y: -495, z: 90, rotationY: -4, rotationX: 3, rotationZ: 0, scale: 1.24, duration: 1.42, ease: E.whip },
+        6.22
+      );
+      M.blurX('#macro-panel', 6.32, { dur: 0.92, peak: 26, mode: 'inout', vertical: true });
+      M.sfx('whoosh', 6.3, 0.7);
+
+      // Gentle settle straight-on over the crisp white Render CTA
+      tl.to('#macro-cam', { x: 0, y: -515, z: 60, rotationY: 0, rotationX: 0, rotationZ: 0, scale: 1.22, duration: 0.55, ease: E.soft }, 7.64);
+
+      // Single macOS arrow cursor glides in, hovers with anticipation, clicks Render
+      const cur = M.pointer({ parent: '#over', size: 64 });
+      const btnRect = M.rectAt('#macro-render-btn', 8.2);
+      const btnCenter = M.center(btnRect);
+      cur.moveTo(btnCenter.x, btnCenter.y + 4, 7.82, { dur: 0.44, from: [-190, 140] });
+      cur.click(8.46, { target: '#macro-render-btn', sound: 'click' });
+      cur.leave(8.7, { dx: 70, dy: 90, dur: 0.22 });
+
+      /* ═══════════════════════════════════════════════════════════════════
+         ACT 5 (8.60s – 11.00s): Button-to-Portal Explosion + Starfield Warp
+         ═══════════════════════════════════════════════════════════════════ */
+      M.portalExpand('#macro-render-btn', '#act5', 8.58, { dur: 0.4, fill: cfg.accent });
+      M.starWarp('#act5', 8.75, {
+        dur: 2.28,
+        doneAt: 0.68,
+        doneLabel: cfg.doneLabel,
+        accent: cfg.accent,
+        seed: 2026
+      });
+      tl.set('#act4', { autoAlpha: 0 }, 9.05);
+
+      /* ═══════════════════════════════════════════════════════════════════
+         ACT 6 & 7 (10.95s – 16.60s): Pure White Studio + Kinetic Type +
+         3D Hardware Parade + Whip Logo Reveal + Hyper-Zoom Loop Reset
+         ═══════════════════════════════════════════════════════════════════ */
+      M.irisWipe('#act67', 10.94, { dur: 0.42, from: '112% 50%' });
+      tl.set('#act5', { autoAlpha: 0 }, 11.4);
+
+      // Kinetic tight-tracked bold headlines
+      M.kineticStack('#kinetic-layer', cfg.taglineWords, 11.18, { step: 0.56, top: 48, overlapLast: true });
+
+      // Accelerating 3D Hardware Turntable Parade (positioned below headlines so "& more" stays razor-clear)
+      const paradeItems = (cfg.paradeFinishes || ['black', 'deep-blue', 'silver', 'cosmic-orange', 'sky-blue', 'lavender', 'burgundy']).map(
+        (finish, i) => ({
+          finish,
+          dark: true,
+          src: i % 2 === 1 && cfg.screens?.alt ? cfg.screens.alt : cfg.screens?.hero || null,
+          content: heroScreenHtml(i % 2 === 0 ? 'KROQ 106.7' : 'WQXR 105.9 FM', i % 2 === 0 ? 'LOS ANGELES' : 'NEW YORK', i % 2 === 0 ? '🦊' : '🐝')
+        })
+      );
+      M.parade3d('#parade-layer', paradeItems, 11.12, { dur: 3.15, y: 835, scale: 0.94, spacing: 520 });
+
+      // Clean minimalist brand pill logo revealed directly behind the final whipping phone
+      const logo = el(`<div class="brand-pill-logo">${cfg.brand}</div>`);
+      $('#final-logo').appendChild(logo);
+      M.whipReveal('#final-logo', 13.86, { dur: 0.28, sound: 'hit' });
+
+      // 2.0s confident pure white hold → explosive hyper-zoom to black for seamless 0:00 loop
+      M.logoZoomLoop('#final-logo', '#loop-black', 15.98, { dur: 0.48, maxScale: 7.5 });
+
+      M.done(0.05);
+    })();
+  </script>
+</body>
+</html>

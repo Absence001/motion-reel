@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "description": "Curated color & mesh-gradient palettes synthesized from Showtime (Misha Naer), Dresser launch aesthetics, and Dodo showreels.",
+  "palettes": {
+    "sage": {
+      "label": "Sage",
+      "source": "showtime",
+      "mode": "light",
+      "stops": ["#dbddbb", "#6ba587", "#d5d88d", "#88b884"],
+      "css": "radial-gradient(circle at 18% 20%, #dbddbb 0%, transparent 56%), radial-gradient(circle at 82% 24%, #6ba587 0%, transparent 58%), radial-gradient(circle at 24% 82%, #d5d88d 0%, transparent 58%), radial-gradient(circle at 82% 84%, #88b884 0%, transparent 58%), linear-gradient(135deg, #b8cba4 0%, #7cb088 100%)"
+    },
+    "vivid": {
+      "label": "Vivid",
+      "source": "showtime",
+      "mode": "vivid",
+      "stops": ["#598bf6", "#7a5eef", "#d67cff", "#f38b58"],
+      "css": "radial-gradient(circle at 16% 20%, #598bf6 0%, transparent 56%), radial-gradient(circle at 84% 22%, #d67cff 0%, transparent 56%), radial-gradient(circle at 22% 84%, #7a5eef 0%, transparent 58%), radial-gradient(circle at 82% 82%, #f38b58 0%, transparent 56%), linear-gradient(135deg, #6873f3 0%, #cf79d0 100%)"
+    },
+    "graphite": {
+      "label": "Graphite",
+      "source": "showtime",
+      "mode": "dark",
+      "stops": ["#1b2836", "#121a22", "#223344", "#0e151c"],
+      "css": "radial-gradient(circle at 20% 20%, #243547 0%, transparent 58%), radial-gradient(circle at 82% 80%, #1b2836 0%, transparent 60%), linear-gradient(160deg, #16212c 0%, #0e141b 100%)"
+    },
+    "pastel": {
+      "label": "Pastel",
+      "source": "showtime",
+      "mode": "light",
+      "stops": ["#8dc0eb", "#b9d1ea", "#c6b1ef", "#ebd7ef"],
+      "css": "radial-gradient(circle at 18% 22%, #8dc0eb 0%, transparent 58%), radial-gradient(circle at 82% 20%, #c6b1ef 0%, transparent 58%), radial-gradient(circle at 20% 82%, #b9d1ea 0%, transparent 58%), radial-gradient(circle at 82% 82%, #ebd7ef 0%, transparent 58%), linear-gradient(135deg, #b6ceef 0%, #e1cff0 100%)"
+    },
+    "warm": {
+      "label": "Warm",
+      "source": "showtime",
+      "mode": "light",
+      "stops": ["#eaa36e", "#f0e486", "#f29ebf", "#e8c06e"],
+      "css": "radial-gradient(circle at 18% 22%, #eaa36e 0%, transparent 56%), radial-gradient(circle at 82% 20%, #f0e486 0%, transparent 56%), radial-gradient(circle at 22% 82%, #f29ebf 0%, transparent 58%), radial-gradient(circle at 82% 82%, #e8c06e 0%, transparent 56%), linear-gradient(135deg, #efba84 0%, #f1b5a5 100%)"
+    },
+    "dresser-void": {
+      "label": "Dresser Void",
+      "source": "dresser",
+      "mode": "dark",
+      "stops": ["#060608", "#101014"],
+      "css": "radial-gradient(circle at 50% 42%, #15161c 0%, #070709 68%, #040406 100%)"
+    },
+    "dresser-pastel": {
+      "label": "Dresser Pastel Card",
+      "source": "dresser",
+      "mode": "light",
+      "stops": ["#f7bdd0", "#fde7b0", "#b3e5fc"],
+      "css": "linear-gradient(135deg, #f7bdd0 0%, #fde7b0 52%, #b3e5fc 100%)"
+    },
+    "dresser-cyan": {
+      "label": "Dresser Cyan Card",
+      "source": "dresser",
+      "mode": "vivid",
+      "stops": ["#89f7fe", "#4facfe", "#38d9a9"],
+      "css": "linear-gradient(135deg, #89f7fe 0%, #4facfe 55%, #38b2ac 100%)"
+    },
+    "dresser-portal": {
+      "label": "Dresser Electric Portal",
+      "source": "dresser",
+      "mode": "vivid",
+      "stops": ["#589dff", "#2f7cf6", "#1d63eb"],
+      "css": "radial-gradient(circle at 50% 50%, #5298ff 0%, #347ef7 55%, #2467e8 100%)"
+    },
+    "dresser-studio": {
+      "label": "Dresser Pure Studio",
+      "source": "dresser",
+      "mode": "light",
+      "stops": ["#ffffff", "#f6f7f9"],
+      "css": "#ffffff"
+    },
+    "dodo-light": {
+      "label": "Neutral Light",
+      "source": "dodo",
+      "mode": "light",
+      "stops": ["#f5f5f7", "#ffffff"],
+      "css": "#f5f5f7"
+    },
+    "dodo-dark": {
+      "label": "Neutral Dark",
+      "source": "dodo",
+      "mode": "dark",
+      "stops": ["#111113", "#1c1c1f"],
+      "css": "#111113"
+    },
+    "dodo-orange": {
+      "label": "Vibrant Orange",
+      "source": "dodo",
+      "mode": "vivid",
+      "stops": ["#fc771b", "#ee630f", "#e14f01"],
+      "css": "linear-gradient(180deg, #fc771b 0%, #ee630f 55%, #e14f01 100%)"
+    }
+  }
+}

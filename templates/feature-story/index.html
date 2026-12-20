@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>motion-reel — Feature Story (Dodo One-Take)</title>
+  <link rel="stylesheet" href="/kit/motion.css" />
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/CustomEase.min.js"></script>
+  <script src="/kit/motion.js"></script>
+  <style>
+    .fs-pill {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 26px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: var(--card-shadow);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .fs-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fs-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 26px;
+      padding: 20px 26px;
+      width: 440px;
+      border-radius: 24px;
+      background: #ffffff;
+      box-shadow: var(--card-shadow);
+    }
+
+    .fs-phone-ui {
+      position: absolute;
+      inset: 0;
+      background: #f5f5f7;
+      padding: 72px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fs-ui-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(17, 17, 30, 0.06);
+    }
+
+    .fs-price {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .fs-payoff-world {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      color: #ffffff;
+    }
+
+    .fs-payoff-pill {
+      padding: 22px 46px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      box-shadow: var(--lift-shadow);
+    }
+  </style>
+</head>
+<body data-format="16x9" data-fps="60">
+  <div id="stage">
+    <div class="layer" id="world">
+      <div class="cam" id="cam"></div>
+    </div>
+    <div class="layer" id="over" style="z-index: 40; pointer-events: none"></div>
+  </div>
+
+  <script>
+    (async () => {
+      const cfg = await M.loadConfig('./config.json', {
+        brand: 'NovaPay',
+        format: '16x9',
+        accent: '#ff6900',
+        accentSoft: '#fff0e3',
+        featureTitle: 'Instant Cashback',
+        toggleLabel: 'Spend rewards',
+        priceFrom: 1490,
+        priceTo: 1190,
+        rewardLabel: '+300 pts',
+        finaleHeadline: 'Saved in one tap',
+        screenSrc: null
+      });
+
+      document.body.dataset.format = cfg.format || '16x9';
+      document.documentElement.style.setProperty('--accent', cfg.accent);
+      document.documentElement.style.setProperty('--accent-soft', cfg.accentSoft || '#fff0e3');
+
+      await M.preload([cfg.screenSrc]);
+
+      const { tl, E, $, el } = M;
+      M.bg('#world', 'dodo-light', 0, { dur: 0 });
+
+      // Build phone behind isolated elements first (T4 order)
+      const ph = M.phone({
+        id: 'story-phone',
+        x: '50%',
+        y: '54%',
+        scale: 1.02,
+        src: cfg.screenSrc || null,
+        content: `<div class="fs-phone-ui">
+          <div style="font:700 22px/1.1 var(--font-display)">Checkout</div>
+          <div class="fs-ui-card">
+            <div style="font:500 14px/1.2 var(--font-ui);color:#76767d;margin-bottom:6px">Order summary</div>
+            <div style="font:600 17px/1.3 var(--font-ui)">Studio Pro Plan</div>
+          </div>
+          <div class="fs-ui-card" id="slot-toggle" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font:600 16px/1 var(--font-ui)">${cfg.toggleLabel}</span>
+            <span style="font:700 15px/1 var(--font-ui);color:var(--accent)">${cfg.rewardLabel}</span>
+          </div>
+          <div class="fs-ui-card" id="price-card" style="margin-top:auto">
+            <div style="font:500 14px/1.2 var(--font-ui);color:#76767d;margin-bottom:8px">Total</div>
+            <div class="fs-price" id="price-val">${cfg.priceFrom}</div>
+          </div>
+          <div class="btn" id="pay-btn" style="height:56px;font-size:18px">Pay now</div>
+        </div>`
+      });
+      $('#cam').appendChild(ph);
+      gsap.set(ph, { yPercent: 85, autoAlpha: 0 });
+
+      // Step 1: Object Hook (Seed → Drawn Icon → Wiggle) — standalone icon stays visible before pill grows around it!
+      const pill = el(`<div class="fs-pill center" id="hero-pill">
+        <div class="fs-icon-badge" id="pill-icon-slot">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <path d="M18 5 L21.8 13.4 L31 14.4 L24 20.6 L26 29.8 L18 25 L10 29.8 L12 20.6 L5 14.4 L14.2 13.4 Z" stroke="#fff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span id="pill-text" style="min-width:12px"></span>
+        <div class="toggle light" id="hero-toggle" style="width:74px;height:42px"><div class="knob"></div></div>
+      </div>`);
+      const soloIcon = el(`<div class="fs-icon-badge center" id="hero-icon" style="width:92px;height:92px;z-index:12;box-shadow:var(--card-shadow)">
+        <svg width="46" height="46" viewBox="0 0 36 36" fill="none">
+          <path class="draw-p" d="M18 5 L21.8 13.4 L31 14.4 L24 20.6 L26 29.8 L18 25 L10 29.8 L12 20.6 L5 14.4 L14.2 13.4 Z" stroke="#fff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </div>`);
+      $('#cam').append(pill, soloIcon);
+      gsap.set('#hero-icon', { autoAlpha: 0 });
+      gsap.set('#hero-toggle', { autoAlpha: 0 });
+
+      M.cam('#cam', '#hero-icon', { at: 0, scale: 2.1, dur: 0 });
+      M.seed('#hero-icon', 0.18, { color: cfg.accent, size: 32, dur: 0.42 });
+      M.draw('#hero-icon .draw-p', 0.36, { dur: 0.52 });
+      M.wiggle('#hero-icon', 0.88, { rot: 12, dur: 0.44 });
+      M.float('#hero-pill', 1.35, 4.4, { amp: 6, rot: 0.8 });
+
+      // Step 2: Isolation — Container grows out of icon into interactive pill (T2) + Typing
+      M.grow('#hero-pill', 1.35, { from: '#hero-icon', dur: 0.46 });
+      tl.to('#hero-icon', { autoAlpha: 0, scale: 0.72, duration: 0.18, ease: E.leave }, 1.35);
+      M.cam('#cam', '#hero-pill', { at: 1.35, scale: 1.42, dur: 0.62 });
+      M.type('#pill-text', cfg.featureTitle, 1.52, { cps: 24 });
+      M.pop('#hero-toggle', 2.25, { dur: 0.3 });
+
+      // Step 3: Snap-Zoom → Breath → Tap Toggle → World Responds (tint + rays + confetti)
+      M.cam('#cam', '#hero-toggle', { at: 2.65, scale: 2.15, dur: 0.16, ease: E.snap });
+      const hand = M.cursor({ parent: '#over', size: 84 });
+      const tgCenter = M.center(M.rectAt('#hero-toggle', 3.15));
+      hand.tap(tgCenter.x, tgCenter.y, 3.18);
+      M.toggle('#hero-toggle', 3.18, { on: cfg.accent, tint: '#world', tintFill: cfg.accentSoft });
+      M.rays('#over', 3.2, { x: tgCenter.x, y: tgCenter.y, size: 780, color: '255,105,0' });
+      M.burst('#over', 3.22, { x: tgCenter.x, y: tgCenter.y, count: 28, make: M.confetti(), gravity: 1800, dur: 1.4, size: [26, 56], sound: 'coins' });
+      hand.leave(3.7);
+
+      // Step 4: Context — Phone rises BEHIND pill, pill lands in slot (T4 + T5)
+      M.cam('#cam', { x: 960, y: 540 }, { at: 4.1, scale: 1.0, dur: 0.65 });
+      tl.set(ph, { autoAlpha: 1 }, 4.25);
+      M.rise(ph, 4.25, { dur: 0.58, from: 115 });
+      M.handoff('#hero-pill', '#slot-toggle', 4.45, { dur: 0.58, arc: 48 });
+
+      // Step 5: Result — Camera dives to price, slot-machine roll, then Pay button tap
+      M.cam('#cam', '#price-card', { at: 5.35, scale: 1.85, dur: 0.58 });
+      M.roll('#price-val', cfg.priceFrom, cfg.priceTo, 5.88, { dur: 0.68, sep: ' ' });
+      M.cam('#cam', '#pay-btn', { at: 6.95, scale: 1.55, dur: 0.45 });
+      const payCenter = M.center(M.rectAt('#pay-btn', 7.45));
+      hand.tap(payCenter.x, payCenter.y, 7.52);
+      M.press('#pay-btn', 7.52);
+      hand.leave(7.9);
+
+      // Step 6: Finale — Accent world expands from Pay button → collapses into payoff pill + blurIn headline
+      const payoffWorld = el(`<div class="fs-payoff-world" id="payoff-world" style="background:var(--orange-grad)">
+        <div id="payoff-ring"></div>
+        <div class="headline" style="font-size:74px;color:#fff">${cfg.rewardLabel}</div>
+      </div>`);
+      $('#over').appendChild(payoffWorld);
+      M.grow('#payoff-world', 7.62, { from: '#pay-btn', dur: 0.45, endRadius: 0 });
+      M.ring('#payoff-ring', 7.9, { size: 150, color: '#ffffff', base: 'rgba(255,255,255,0.28)', dur: 0.78 });
+
+      const finalStack = el(`<div class="center" id="final-stack" style="display:flex;flex-direction:column;align-items:center;gap:26px">
+        <div class="fs-payoff-pill" id="final-pill">${cfg.rewardLabel}</div>
+        <div class="headline" id="final-title" style="font-size:66px;color:var(--ink)">${cfg.finaleHeadline}</div>
+        <div class="caption" id="final-brand" style="font-size:26px">${cfg.brand}</div>
+      </div>`);
+      $('#world').appendChild(finalStack);
+      gsap.set([finalStack, '#final-title', '#final-brand'], { autoAlpha: 0 });
+
+      M.bg('#world', '#ffffff', 9.0, { dur: 0.25 });
+      tl.set(ph, { autoAlpha: 0 }, 9.05).set(finalStack, { autoAlpha: 1 }, 9.05);
+      M.collapse('#payoff-world', 9.08, { to: '#final-pill', dur: 0.24, ease: E.snap, radius: 999 });
+      M.blurIn('#final-title', 9.26, { dur: 0.45, y: 14 });
+      M.blurIn('#final-brand', 9.48, { dur: 0.4, y: 10 });
+      M.float('#final-pill', 9.3, 11.8, { amp: 5, rot: 0.5 });
+
+      M.done(0.4);
+    })();
+  </script>
+</body>
+</html>

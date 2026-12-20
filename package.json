@@ -1,0 +1,33 @@
+{
+  "name": "motion-reel",
+  "version": "1.0.0",
+  "description": "Low-effort AI agent skill & code-driven motion studio for 60fps product launch reels, continuous feature stories, and app demos. Synthesizes Dresser 3D launch aesthetics, Dodo one-take motion grammar, and Showtime quality gates.",
+  "type": "module",
+  "bin": {
+    "motion-reel": "./scripts/cli.mjs"
+  },
+  "scripts": {
+    "doctor": "node scripts/cli.mjs doctor",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "motion-design",
+    "ai-agent-skill",
+    "claude-skill",
+    "codex-skill",
+    "product-video",
+    "gsap",
+    "playwright",
+    "ffmpeg",
+    "motion-blur",
+    "showreel"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "playwright-core": "^1.52.0"
+  }
+}

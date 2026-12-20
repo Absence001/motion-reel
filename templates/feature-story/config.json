@@ -1,0 +1,14 @@
+{
+  "brand": "NovaPay",
+  "format": "16x9",
+  "fps": 60,
+  "accent": "#ff6900",
+  "accentSoft": "#fff0e3",
+  "featureTitle": "Instant Cashback",
+  "toggleLabel": "Spend rewards",
+  "priceFrom": 1490,
+  "priceTo": 1190,
+  "rewardLabel": "+300 pts",
+  "finaleHeadline": "Saved in one tap",
+  "screenSrc": null
+}

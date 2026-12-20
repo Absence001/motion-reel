@@ -1,0 +1,12 @@
+{
+  "brand": "Focus Notes",
+  "format": "1x1",
+  "fps": 60,
+  "palette": "pastel",
+  "layout": "crop-bottom",
+  "phoneFinish": "silver",
+  "screenBefore": null,
+  "screenAfter": null,
+  "typedCaption": "Shipped the clean v2 motion reel!",
+  "tapTarget": { "x": 540, "y": 815 }
+}

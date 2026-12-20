@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>motion-reel — App Demo (Showtime 60fps)</title>
+  <link rel="stylesheet" href="/kit/motion.css" />
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/CustomEase.min.js"></script>
+  <script src="/kit/motion.js"></script>
+  <style>
+    .ad-app {
+      position: absolute;
+      inset: 0;
+      background: #f5f7fb;
+      padding: 66px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 14px;
+      font-family: var(--font-ui);
+      color: #111113;
+    }
+
+    .ad-header {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 22px 12px;
+      background: rgba(245, 247, 251, 0.92);
+      border-bottom: 1px solid #e6e9f0;
+    }
+
+    .ad-bubble {
+      align-self: flex-start;
+      max-width: 82%;
+      padding: 13px 16px;
+      border-radius: 20px 20px 20px 6px;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(17, 17, 30, 0.05);
+      font-size: 15px;
+      line-height: 1.38;
+    }
+
+    .ad-bubble.sent {
+      align-self: flex-end;
+      border-radius: 20px 20px 6px 20px;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .ad-composer {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid #e4e7ee;
+      box-shadow: 0 6px 20px rgba(17, 17, 30, 0.05);
+    }
+
+    .ad-input {
+      flex: 1;
+      font-size: 15px;
+      min-height: 22px;
+      color: #111113;
+    }
+
+    .ad-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .ad-badge {
+      align-self: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #e8f7ee;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body data-format="1x1" data-fps="60">
+  <div id="stage">
+    <div class="layer" id="world"></div>
+    <div class="layer" id="over" style="z-index: 40; pointer-events: none"></div>
+  </div>
+
+  <script>
+    (async () => {
+      const cfg = await M.loadConfig('./config.json', {
+        brand: 'Focus Notes',
+        format: '1x1',
+        palette: 'pastel',
+        layout: 'crop-bottom',
+        phoneFinish: 'silver',
+        screenBefore: null,
+        screenAfter: null,
+        typedCaption: 'Shipped the clean v2 motion reel!'
+      });
+
+      document.body.dataset.format = cfg.format || '1x1';
+      await M.preload([cfg.screenBefore, cfg.screenAfter]);
+
+      const { tl, E, $, el } = M;
+      M.bg('#world', cfg.palette || 'pastel', 0, { dur: 0 });
+
+      const yPos = cfg.layout === 'crop-top' ? '68%' : cfg.layout === 'crop-bottom' ? '30%' : '50%';
+      const scale = cfg.layout === 'full' ? 1.04 : 1.46;
+
+      const ph = M.phone({
+        id: 'demo-phone',
+        finish: cfg.phoneFinish || 'silver',
+        x: '50%',
+        y: yPos,
+        scale,
+        src: cfg.screenBefore || null,
+        content: `<div class="ad-app">
+          <div class="ad-header">
+            <span style="font-weight:700;font-size:17px">${cfg.brand}</span>
+            <span style="font-size:13px;color:#76767d">Design Team</span>
+          </div>
+          <div class="ad-bubble">Hey! Is the new v2 launch reel ready to share?</div>
+          <div class="ad-bubble">We need 1080p60 with clean motion blur.</div>
+          <div class="ad-bubble sent" id="sent-msg">${cfg.typedCaption}</div>
+          <div class="ad-badge" id="saved-badge">✓ Saved to Workspace</div>
+          <div class="ad-composer">
+            <div class="ad-input" id="composer-input"></div>
+            <div class="ad-send" id="send-btn">↑</div>
+          </div>
+        </div>`
+      });
+      $('#world').appendChild(ph);
+
+      // Showtime rule: no editorial text, crisp native cadence, hidden caret during typing, translucent glass tap ring
+      gsap.set(['#sent-msg', '#saved-badge'], { autoAlpha: 0, y: 18, scale: 0.94 });
+
+      // 1. Character-by-character typing at Showtime's 30 cps without caret flicker
+      const endType = M.type('#composer-input', cfg.typedCaption, 0.85, { cps: 30, cursor: false, sound: 'type' });
+
+      // 2. Breath (0.4s) → Showtime translucent glass tap ring on Send button
+      const tapAt = endType + 0.42;
+      const sendCenter = M.center(M.rectAt('#send-btn', tapAt));
+      M.tapRing(sendCenter.x, sendCenter.y, tapAt, { parent: '#over', size: 132 });
+      M.press('#send-btn', tapAt, { depth: 0.88, sound: null });
+
+      // 3. Message appears & composer clears
+      tl.set('#composer-input', { textContent: '' }, tapAt + 0.08)
+        .to('#sent-msg', { autoAlpha: 1, y: 0, scale: 1, duration: 0.34, ease: E.arrive }, tapAt + 0.08)
+        .to('#saved-badge', { autoAlpha: 1, y: 0, scale: 1, duration: 0.36, ease: E.arrive }, tapAt + 0.42);
+      M.sfx('success', tapAt + 0.42, 0.65);
+
+      // 4. Generous reading time (2.4s) → gentle loop reset
+      const resetAt = tapAt + 2.85;
+      tl.to(['#sent-msg', '#saved-badge'], { autoAlpha: 0, y: -10, duration: 0.35, ease: E.leave }, resetAt);
+
+      // Subtle organic float spanning exact loop length
+      M.float(ph, 0, resetAt + 0.45, { amp: 4, rot: 0.25, period: 4.0 });
+
+      M.done(0.2);
+    })();
+  </script>
+</body>
+</html>
